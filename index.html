@@ -382,6 +382,29 @@
     #center.dense .discards .tile{--tw:var(--sw)}
     #center.denser .discards .tile{--tw:calc(var(--sw)*.92)}
   }
+
+  /* ---- laptop: same wide-pile layout as the phone, with bigger discards ---- */
+  @media (min-height:521px) and (min-width:701px){
+    #center{--sw: clamp(22px, min(2.7vw, 5vh), 36px);
+      grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);
+      grid-template-rows:auto minmax(0,1fr) auto;
+      grid-template-areas:"d3 d2 d1" "d3 wall d1" "info d0 d0";}
+    #wall{width:auto;height:auto;min-height:0}
+    #wallInfo{align-self:end;justify-self:start}
+    #d2,#d0,#d1,#d3,#center.dense #d2,#center.dense #d0,#center.denser #d2,#center.denser #d0,#center.denser #d1,#center.denser #d3{max-width:none}
+    #d2{align-content:flex-end;justify-content:center}
+    #d0{align-content:flex-start;justify-content:center}
+    #d3{align-content:flex-start;justify-content:flex-end}
+    #d1{align-content:flex-start;justify-content:flex-start}
+    #center.dense .discards .tile{--tw:var(--sw)}
+    #center.denser .discards .tile{--tw:calc(var(--sw)*.9)}
+  }
+
+  @media (min-height:521px) and (min-width:701px){
+    #wallInfo{display:flex;align-items:center;gap:10px;padding:5px 12px}
+    #wallInfo .winds{border-bottom:none;margin:0;padding:0 10px 0 0;border-right:1px solid rgba(201,162,74,.3)}
+    #wallInfo b{display:inline;font-size:20px} #wallInfo span{font-size:8px;writing-mode:vertical-rl;transform:rotate(180deg)}
+  }
 </style>
 </head>
 <body>
