@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mahjong — Hong Kong</title>
-<meta name="theme-color" content="#0f3b2e">
+<meta name="theme-color" content="#0f3a31">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mahjong">
@@ -446,6 +446,90 @@
     #wallInfo{display:none !important}
     #center{grid-template-areas:"d3 d2 d1" "d3 wall d1" "d3 d0 d0";}
   }
+
+  /* ---- flowers & seasons on name labels: bigger, compact faces ---- */
+  .label .flowers{display:inline-flex;gap:3px;flex-wrap:wrap}
+  @media (max-height:520px) and (orientation:landscape){
+    .label .flowers .tile{--tw:min(22px,5.4vh)}
+    #seat1 .label .flowers,#seat3 .label .flowers{justify-content:center;max-width:62px;margin-top:2px}
+    .mybar .label .flowers .tile{--tw:min(26px,6.4vh)}
+  }
+
+  /* ===== Theme: jade surround, lacquer-brown table, gold leaf ===== */
+/* shared polish: calmer borders, consistent radii, refined type, softer depth */
+header{padding:10px 18px;border-bottom:1px solid var(--line);background:var(--hdr)}
+header h1{font-weight:600;letter-spacing:.32em;font-size:13px;color:var(--accent)}
+header button,.fanpill,#actions button{border-radius:999px;border:1px solid var(--line);background:var(--btn);box-shadow:none;color:var(--ink);font-weight:500;letter-spacing:.02em}
+header button:hover,#actions button:hover{background:var(--btnH)}
+button.primary,#actions button.primary{background:var(--cta);border-color:transparent;color:var(--ctaInk);box-shadow:0 2px 10px var(--ctaGlow)}
+.sel select{border-radius:999px;border:1px solid var(--line);background:var(--btn);color:var(--ink)}
+.label{background:var(--chip);border:1px solid var(--line);box-shadow:none;border-radius:999px;color:var(--ink)}
+.label .wind,.label b{color:var(--accent)}
+.label.active{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.label .pts{background:transparent;border:1px solid var(--line)}
+.dealer{background:var(--accent);color:var(--ctaInk)}
+#center{border-radius:22px;background:var(--board);box-shadow:inset 0 1px 0 rgba(255,255,255,.05), inset 0 10px 40px rgba(0,0,0,.28);border:1px solid var(--line)}
+#wallInfo{background:var(--chip);border:1px solid var(--line);border-radius:14px;box-shadow:none}
+#wallInfo .w em{color:var(--accent)}
+.hand{background:var(--tray);border:1px solid var(--line);border-radius:18px;box-shadow:inset 0 2px 12px rgba(0,0,0,.25)}
+.meld{background:rgba(0,0,0,.14);border-radius:8px;box-shadow:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.panel h2{color:var(--accent);font-weight:600;letter-spacing:.04em}
+#log{color:var(--muted);letter-spacing:.02em}
+.tally{color:var(--muted)}
+.tile.last{outline:2px solid var(--accent)}
+/* C reversed — jade surround, lacquer-brown playing area, gold leaf */
+:root{--gold:#e0b86a}
+body{background:radial-gradient(ellipse at 50% 30%, #1d5a4c 0%, #0f3a31 55%, #08241e 100%);
+  box-shadow:inset 0 0 0 1px #2b6b5a, inset 0 0 120px rgba(0,0,0,.45);color:#f0e6d0}
+body{--line:rgba(224,184,106,.24);--hdr:linear-gradient(180deg,rgba(5,25,20,.55),rgba(5,25,20,0));--btn:rgba(255,255,255,.04);--btnH:rgba(224,184,106,.14);
+  --cta:linear-gradient(180deg,#e7c47a,#c0954a);--ctaInk:#2a1406;--ctaGlow:rgba(224,184,106,.35);--chip:rgba(4,22,18,.45);--accent:#e0b86a;--ring:rgba(224,184,106,.25);
+  --board:radial-gradient(ellipse at 50% 40%, #6a3424 0%, #4e2417 60%, #3a190f 100%);--tray:rgba(3,20,16,.35);--panel:linear-gradient(180deg,#5a2a1c,#3a180f);--ink:#f5e9d3;--muted:rgba(245,233,211,.72)}
+#center{border:1px solid rgba(224,184,106,.32);box-shadow:inset 0 1px 0 rgba(255,220,170,.08), inset 0 12px 40px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.35)}
+#wallInfo{background:rgba(30,12,7,.55)}
+
+/* ---- theme carried through every screen ---- */
+#overlay,.overlay2{background:rgba(4,20,16,.72);backdrop-filter:blur(2px)}
+.panel{color:var(--ink)}
+.panel h3.sect,#scoresPanel h3,.rhead,.fanpop h4{color:var(--accent)}
+table.fan td,table.standings td,table.history td,.fanpop td{border-bottom-color:var(--line)}
+table.fan td:last-child,.fans b,.fanpop td.wf b{color:var(--accent)}
+table.standings tr.me td{color:var(--accent)}
+.histwrap{background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.fanpop{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.fanpill b{color:var(--accent)}
+.fanpill.ready{border-color:#8fe0a8;color:#c9f3d4}
+.meld{background:rgba(0,0,0,.16)}
+.panel .meld{background:rgba(224,184,106,.10)}
+.tcount{background:var(--chip);border:1px solid var(--line)}
+#wall .spot{background:rgba(30,12,7,.6);border:1px solid var(--line)}
+#wall .spot.asking{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+#wall .spotCap b{color:var(--accent)}
+#menu.open{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+#rotate{background:rgba(8,36,30,.95)}
+.dealer{border-radius:999px}
+.label .pts{border-radius:999px}
+#log{min-height:24px}
+/* phone sideways: keep the compact sizes */
+@media (max-height:520px) and (orientation:landscape){
+  header{padding:3px 10px}
+  header h1{font-size:11px;letter-spacing:.24em}
+  header button{font-size:11px;padding:3px 10px}
+  body{box-shadow:inset 0 0 0 1px #2b6b5a, inset 0 0 60px rgba(0,0,0,.45)}
+  #center{border-radius:16px}
+  .hand{border-radius:12px}
+  .label{padding:1px 7px}
+  #seat1 .label,#seat3 .label{border-radius:12px}
+}
+
+@media (max-height:520px) and (orientation:landscape){
+  .panel{padding-bottom:0}
+  .panel > button.primary{position:sticky;bottom:0;margin:8px auto 0;display:block;z-index:2;
+    box-shadow:0 -14px 18px 6px rgba(58,24,15,.95), 0 2px 10px var(--ctaGlow)}
+  .panel > button.primary::after{content:"";display:block;height:8px}
+  .panel p{margin:3px 0}
+  table.standings.compact td{padding:2px 8px}
+}
 </style>
 </head>
 <body>
@@ -692,12 +776,17 @@ function face(k){
 }
 let showLabels = true;
 try { showLabels = localStorage.getItem('mj.labels') !== 'off'; } catch(e){}
+function compactBonusFace(k){
+  const col = k[0]==='f' ? '#b3262d' : '#1f4f8f';
+  return svg(`<text x="20" y="31" text-anchor="middle" font-size="27" fill="${col}" stroke="${col}" font-family="var(--tc)" font-weight="900">${FLOWER_CH[k]}</text>`+
+    `<circle cx="20" cy="44" r="7" fill="${col}"/><text x="20" y="48.2" text-anchor="middle" font-size="11" font-weight="800" fill="#f6f1e4" font-family="Arial,sans-serif">${k[1]}</text>`);
+}
 function tileEl(tile, opts={}){
   const d=document.createElement('div');
   d.className='tile'+(opts.small?' small':'')+(opts.last?' last':'')+(opts.hint?' hint':'');
   d.title=tileName(tile.k);
   const lbl = showLabels ? tileLabel(tile.k) : '';
-  d.innerHTML = face(tile.k) + (lbl?`<span class="lbl">${lbl}</span>`:'');
+  d.innerHTML = (opts.compact && BONUS.includes(tile.k) ? compactBonusFace(tile.k) : face(tile.k)) + (lbl?`<span class="lbl">${lbl}</span>`:'');
   if(opts.onClick) d.addEventListener('click', opts.onClick);
   return d;
 }
@@ -1378,7 +1467,7 @@ function endHand(winner, score, fromP){
   else { b.textContent='Next hand'; b.onclick=newHand; }
   panel.appendChild(b);
   document.getElementById('overlay').classList.add('show');
-  b.focus();
+  b.focus({preventScroll:true}); panel.scrollTop=0;
 }
 // What has Dragon Stew already got, and (when ready) what would each winning tile score?
 function fanTracker(){
@@ -1529,7 +1618,7 @@ function showFinal(){
     <h3 class="sect">Hand by hand</h3><div class="histwrap tall">${handByHand()}</div>`;
   const b=document.createElement('button'); b.className='primary'; b.textContent='New game'; b.onclick=startNewGame;
   panel.appendChild(b);
-  document.getElementById('overlay').classList.add('show'); b.focus();
+  document.getElementById('overlay').classList.add('show'); b.focus({preventScroll:true}); panel.scrollTop=0;
 }
 function hideOverlay(){ document.getElementById('overlay').classList.remove('show'); }
 
@@ -1547,7 +1636,8 @@ function labelEl(p){
   d.className='label'+(G.turn===p&&G.phase!=='over'?' active':'');
   d.innerHTML=`<span>${NAMES[p]}</span><span class="wind">${WIND_CH[seatWind(p)]} ${seatWind(p)}</span>${p===dealer?'<span class="dealer">DEALER</span>':''}<span class="pts">${scores[p]}</span>`;
   const pl=G.players[p];
-  if(pl.flowers.length){ const f=document.createElement('span'); f.className='flowers'; pl.flowers.forEach(t=>f.appendChild(tileEl(t,{small:true}))); d.appendChild(f); }
+  if(pl.flowers.length){ const f=document.createElement('span'); f.className='flowers'; pl.flowers.forEach(t=>f.appendChild(tileEl(t,{small:true, compact:true}))); d.appendChild(f); }
+  d.classList.add('zoomable'); d.onclick=e=>{ e.stopPropagation(); showPile(p); };
   return d;
 }
 function actionBtn(html, fn, primary){
