@@ -405,6 +405,47 @@
     #wallInfo .winds{border-bottom:none;margin:0;padding:0 10px 0 0;border-right:1px solid rgba(201,162,74,.3)}
     #wallInfo b{display:inline;font-size:20px} #wallInfo span{font-size:8px;writing-mode:vertical-rl;transform:rotate(180deg)}
   }
+
+  /* ---- tap-to-zoom piles ---- */
+  .zoomable{cursor:zoom-in}
+  #pilePanel{min-width:min(560px,94vw);max-width:96vw;max-height:92vh;overflow:auto;text-align:left}
+  #pilePanel h2{text-align:center} #pilePanel h2 .wind{color:var(--gold);font-size:.8em;margin-left:6px}
+  #pilePanel small{font-weight:400;opacity:.7;letter-spacing:0;text-transform:none}
+  .pileRow{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+  .pileRow.tiles{gap:5px}
+  #pilePanel .tile{--tw:clamp(34px,5.2vw,48px)}
+  #pilePanel .meld .tile{--tw:clamp(28px,4vw,40px)}
+  #pilePanel .note{text-align:center;font-size:12px;opacity:.65;margin-top:12px}
+  /* ---- count badge + spotlight: phones only ---- */
+  .tcount{display:none}
+  #wall .spot{display:none}
+  @media (max-height:520px) and (orientation:landscape){
+    .backs{display:none !important}
+    .tcount{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;background:rgba(0,0,0,.25)}
+    .tcount .back{width:9px;height:12px;border-radius:2px;box-shadow:0 1px 0 #e9e0c8,0 2px 2px rgba(0,0,0,.3)}
+    #seat2{flex-direction:row;justify-content:center;align-items:center;gap:8px}
+    #table{grid-template-columns:66px minmax(0,1fr) 66px}
+    #seat1 .label,#seat3 .label{max-width:66px}
+    #seat1 .melds,#seat3 .melds{max-width:64px}
+    #center{--sw: min(27px, 6.6vh)}
+    #wall{display:flex;align-items:center;justify-content:center;min-height:0}
+    #wall .spot{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-radius:12px;
+      background:rgba(6,30,22,.55);border:1px solid rgba(201,162,74,.35);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+    #wall .spot.asking{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,162,74,.35),0 4px 12px rgba(0,0,0,.3)}
+    #wall .spot.taken{opacity:.75}
+    #wall .spotTile{--tw:min(44px,11vh)}
+    #wall .spotCap{display:flex;flex-direction:column;font-size:11px;line-height:1.25;white-space:nowrap}
+    #wall .spotCap b{font-size:13px;color:var(--gold)}
+    #pilePanel .tile{--tw:min(44px,11vh)} #pilePanel .meld .tile{--tw:min(36px,9vh)}
+  }
+
+  .phoneOnly{display:none}
+  @media (max-height:520px) and (orientation:landscape){
+    .phoneOnly{display:inline} .bigOnly{display:none}
+    .tally{font-size:11px} .tally b{color:var(--gold)}
+    #wallInfo{display:none !important}
+    #center{grid-template-areas:"d3 d2 d1" "d3 wall d1" "d3 d0 d0";}
+  }
 </style>
 </head>
 <body>
@@ -441,6 +482,7 @@
 
 <div id="rotate"><div><div class="ph">📱</div><p>Turn your phone sideways to play.</p><button id="rotateOk">Play anyway</button></div></div>
 <div id="overlay"><div class="panel" id="panel"></div></div>
+<div id="pileView" class="overlay2"><div class="panel" id="pilePanel"></div></div>
 <div id="scores" class="overlay2"><div class="panel" id="scoresPanel"></div></div>
 
 <script>
@@ -1219,7 +1261,7 @@ function discard(p, id){
   const t=pl.hand.find(t=>t.id===id); if(!t) return;
   removeTile(pl, t);
   pl.discards.push(t); sortHand(pl.hand);
-  G.last={p, tile:t}; G.drawnId=null; G.self=null; G.phase='wait'; G.afterKong=false; G.hint=null;
+  G.last={p, tile:t}; G.spot={p, tile:t, by:null}; G.drawnId=null; G.self=null; G.phase='wait'; G.afterKong=false; G.hint=null;
   log(`${NAMES[p]} ${verb(p,'discard')} ${tileName(t.k)}.`);
   render();
   later(checkClaims, p===0?350:420);
@@ -1254,6 +1296,7 @@ function resolveClaims(human){
   all.sort((a,b)=> b.pr-a.pr || ((a.q-p+4)%4)-((b.q-p+4)%4));
   const c=all[0], q=c.q, pl=G.players[q];
   G.players[p].discards.pop();
+  if(G.spot && G.spot.tile===tile) G.spot.by={q, type:c.type};
   G.last=null; G.turn=q;
   if(c.type==='win'){
     const score = evaluate(q, tile, {selfDrawn:false, lastTile:G.wall.length===0, afterKong:false, winKind:IDX[tile.k]});
@@ -1398,6 +1441,36 @@ function fanPill(){
   }
   return wrap;
 }
+function renderSpot(){
+  const w=document.getElementById('wall'); w.innerHTML='';
+  const sp=G.spot; if(!sp || G.phase==='over') return;
+  const box=document.createElement('div'); box.className='spot'+(G.phase==='claim'?' asking':'')+(sp.by?' taken':'');
+  const t=tileEl(sp.tile); t.classList.add('spotTile'); box.appendChild(t);
+  const cap=document.createElement('div'); cap.className='spotCap';
+  const what={pung:'Pung',kong:'Kong',chow:'Chow',win:'Mahjong'};
+  cap.innerHTML = `<b>${tileName(sp.tile.k)}</b><span>${sp.by ? `${NAMES[sp.p]} → ${NAMES[sp.by.q]} (${what[sp.by.type]})` : `from ${NAMES[sp.p]}`}</span>`;
+  box.appendChild(cap); w.appendChild(box);
+}
+// Tap a pile: that player's discards and called sets, full size
+function showPile(p){
+  const pl=G.players[p], o=document.getElementById('pileView'), b=document.getElementById('pilePanel');
+  b.innerHTML=`<h2>${NAMES[p]} <span class="wind">${WIND_CH[seatWind(p)]} ${seatWind(p)}</span></h2>`;
+  if(pl.melds.length){
+    b.insertAdjacentHTML('beforeend','<h3 class="sect">Called sets</h3>');
+    const m=document.createElement('div'); m.className='pileRow'; pl.melds.forEach(x=>m.appendChild(meldEl(x, p===0||G.phase==='over'))); b.appendChild(m);
+  }
+  b.insertAdjacentHTML('beforeend',`<h3 class="sect">Discards <small>(${pl.discards.length}, oldest first)</small></h3>`);
+  const d=document.createElement('div'); d.className='pileRow tiles';
+  if(!pl.discards.length) d.innerHTML='<p>None yet.</p>';
+  pl.discards.forEach(t=>d.appendChild(tileEl(t,{last:G.last&&t===G.last.tile})));
+  b.appendChild(d);
+  if(pl.flowers.length){
+    b.insertAdjacentHTML('beforeend','<h3 class="sect">Flowers &amp; seasons</h3>');
+    const f=document.createElement('div'); f.className='pileRow tiles'; pl.flowers.forEach(t=>f.appendChild(tileEl(t))); b.appendChild(f);
+  }
+  b.insertAdjacentHTML('beforeend','<p class="note">Tap anywhere to close.</p>');
+  o.classList.add('show');
+}
 function showHint(){
   if(G.phase==='discard' && G.turn===0){
     if(G.self && G.self.win){ log(`Hint: declare Mahjong! — it's worth ${G.self.win.fan} fan.`); return; }
@@ -1489,7 +1562,8 @@ function render(){
   document.getElementById('windInfo').innerHTML=
     `<div class="w"><i>ROUND</i><em>${WIND_CH[rw]}</em><small>${WIND_EN[rw]}</small></div>`+
     `<div class="w"><i>YOUR SEAT</i><em>${WIND_CH[sw]}</em><small>${WIND_EN[sw]}</small></div>`;
-  document.getElementById('tally').textContent = gameLen==='endless' ? `${WIND_EN[WINDS[prevailingIdx]]} round · Hand ${stats.hands+1}` : `${WIND_EN[WINDS[prevailingIdx]]} round (${Math.min(Math.floor(dealerMoves/4)+1, ROUNDS[gameLen])} of ${ROUNDS[gameLen]}) · Deal ${dealerMoves%4+1} of 4 · Hand ${stats.hands+1}`;
+  const tallyTxt = gameLen==='endless' ? `${WIND_EN[WINDS[prevailingIdx]]} round · Hand ${stats.hands+1}` : `${WIND_EN[WINDS[prevailingIdx]]} round (${Math.min(Math.floor(dealerMoves/4)+1, ROUNDS[gameLen])} of ${ROUNDS[gameLen]}) · Deal ${dealerMoves%4+1} of 4 · Hand ${stats.hands+1}`;
+  document.getElementById('tally').innerHTML = `<span class="phoneOnly">${WIND_CH[WINDS[prevailingIdx]]} round · Seat ${WIND_CH[seatWind(0)]} ${WIND_EN[seatWind(0)]} · <b>${G.wall.length}</b> left · Hand ${stats.hands+1}</span><span class="bigOnly">${tallyTxt}</span>`;
   for(let p=0;p<4;p++){
     const seat=document.getElementById('seat'+p); seat.innerHTML='';
     const pl=G.players[p];
@@ -1532,11 +1606,15 @@ function render(){
       const b=document.createElement('div'); b.className='backs';
       pl.hand.forEach(()=>{ const x=document.createElement('div'); x.className='back'; b.appendChild(x); });
       seat.appendChild(b);
-      if(pl.melds.length) seat.appendChild(melds);
+      const tc=document.createElement('div'); tc.className='tcount'; tc.innerHTML=`<span class="back"></span>×${pl.hand.length}`;
+      seat.appendChild(tc);
+      if(pl.melds.length){ melds.classList.add('zoomable'); melds.onclick=()=>showPile(p); seat.appendChild(melds); }
     }
     if(p===0){ const big=Math.max(...G.players.map(q=>q.discards.length)); const c=document.getElementById('center');
       c.classList.toggle('dense', big>12 && big<=18); c.classList.toggle('denser', big>18); }
+    if(p===0) renderSpot();
     const d=document.getElementById('d'+p); d.innerHTML='';
+    d.onclick=()=>showPile(p); d.classList.toggle('zoomable', pl.discards.length>0);
     pl.discards.forEach(t=>d.appendChild(tileEl(t,{small:true,last:G.last&&t===G.last.tile})));
   }
 }
@@ -1545,6 +1623,7 @@ function render(){
 document.getElementById('newBtn').onclick=()=>{ if(!G||G.phase==='over'||confirmNew('newBtn','New hand')) newHand(); };
 function confirmNew(id, label){ const b=document.getElementById(id); if(b.dataset.armed){ delete b.dataset.armed; b.textContent=label; return true; } b.dataset.armed='1'; b.textContent='Sure? Tap again'; setTimeout(()=>{delete b.dataset.armed; b.textContent=label;},2500); return false; }
 document.getElementById('scoresBtn').onclick=showScores;
+document.getElementById('pileView').addEventListener('click',()=>document.getElementById('pileView').classList.remove('show'));
 document.addEventListener('click',e=>{ if(G && G.fanOpen && !e.target.closest('.fanwrap')){ G.fanOpen=false; render(); } });
 const menuBtn=document.getElementById('menuBtn'), menu=document.getElementById('menu');
 menuBtn.onclick=e=>{ e.stopPropagation(); const open=menu.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', open); };
